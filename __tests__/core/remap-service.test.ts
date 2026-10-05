@@ -5,7 +5,12 @@ import { getCacheManager } from '../../src/cache/cache-manager.js';
 import { verifyJavaVersion } from '../../src/java/java-process.js';
 import { getDecompileService } from '../../src/services/decompile-service.js';
 import { getRemapService } from '../../src/services/remap-service.js';
-import { TEST_MAPPING, TEST_VERSION, UNOBFUSCATED_TEST_VERSION } from '../test-constants.js';
+import {
+  FEATHER_TEST_VERSION,
+  TEST_MAPPING,
+  TEST_VERSION,
+  UNOBFUSCATED_TEST_VERSION,
+} from '../test-constants.js';
 
 /**
  * JAR Remapping Tests
@@ -373,6 +378,22 @@ describe('JAR Remapping', () => {
       const intermediaryFieldCount = fieldMatch ? fieldMatch.length : 0;
       expect(intermediaryFieldCount).toBeLessThan(20);
     }, 60000);
+  });
+
+  describe('Feather Remapping (1-step: official -> named)', () => {
+    it(`should decompile ${FEATHER_TEST_VERSION} with readable class and local names`, async () => {
+      await getDecompileService().decompileVersion(FEATHER_TEST_VERSION, 'feather');
+
+      const source = await getDecompileService().getClassSource(
+        FEATHER_TEST_VERSION,
+        'net.minecraft.client.Minecraft',
+        'feather',
+      );
+
+      expect(source).toContain('public class Minecraft');
+      // Mojang's 1.8–1.14-era LVTs name every local '☃'; renameInvalidLocals must replace them
+      expect(source).not.toContain('☃');
+    }, 600000);
   });
 
   describe('Unobfuscated version handling', () => {

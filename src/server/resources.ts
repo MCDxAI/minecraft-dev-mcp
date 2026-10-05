@@ -290,8 +290,8 @@ async function handleSourceResource(
   const decompileService = getDecompileService();
 
   // Validate mapping type
-  if (mapping !== 'yarn' && mapping !== 'mojmap') {
-    throw new Error(`Invalid mapping type: ${mapping}. Must be 'yarn' or 'mojmap'`);
+  if (mapping !== 'yarn' && mapping !== 'mojmap' && mapping !== 'feather') {
+    throw new Error(`Invalid mapping type: ${mapping}. Must be 'yarn', 'mojmap', or 'feather'`);
   }
 
   const source = await decompileService.getClassSource(version, className, mapping as MappingType);
@@ -314,9 +314,14 @@ async function handleMappingsResource(uri: string, version: string, mapping: str
   const mappingService = getMappingService();
 
   // Validate mapping type
-  if (mapping !== 'yarn' && mapping !== 'mojmap' && mapping !== 'intermediary') {
+  if (
+    mapping !== 'yarn' &&
+    mapping !== 'mojmap' &&
+    mapping !== 'feather' &&
+    mapping !== 'intermediary'
+  ) {
     throw new Error(
-      `Invalid mapping type: ${mapping}. Must be 'yarn', 'mojmap', or 'intermediary'`,
+      `Invalid mapping type: ${mapping}. Must be 'yarn', 'mojmap', 'feather', or 'intermediary'`,
     );
   }
 
@@ -456,8 +461,8 @@ async function handleIndexResource(uri: string, version: string, mapping: string
   const searchService = getSearchIndexService();
 
   // Validate mapping type
-  if (mapping !== 'yarn' && mapping !== 'mojmap') {
-    throw new Error(`Invalid mapping type: ${mapping}. Must be 'yarn' or 'mojmap'`);
+  if (mapping !== 'yarn' && mapping !== 'mojmap' && mapping !== 'feather') {
+    throw new Error(`Invalid mapping type: ${mapping}. Must be 'yarn', 'mojmap', or 'feather'`);
   }
 
   const stats = searchService.getStats(version, mapping as MappingType);

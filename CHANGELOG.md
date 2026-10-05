@@ -34,6 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `get_minecraft_source`/`search_minecraft_code` so behavior is unchanged.
   Manual E2E: `npm run test:manual:forge` (NeoForge 1.21.1 verified
   end-to-end locally; the suite is env-configurable for Forge 1.20.1).
+- **Feather mappings (Ornithe).** `mapping: 'feather'` decompiles, searches, and
+  remaps Minecraft versions up to 1.14.4 — including 1.8.9, 1.12.2, 1.7.10, and
+  pre-1.3 versions like b1.7.3 — using the latest gen2 Feather build.
+  `remap_mod_jar` with `toMapping: 'feather'` remaps Ornithe mods, and
+  `find_mapping` translates Feather to/from `official` and Ornithe's Calamus
+  `intermediary`. Locals that 1.8–1.14-era Mojang JARs name `☃` are renamed during
+  remapping so decompiled source stays readable.
 
 ### Fixed
 

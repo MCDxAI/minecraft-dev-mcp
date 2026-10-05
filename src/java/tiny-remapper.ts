@@ -11,6 +11,7 @@ export interface TinyRemapperOptions {
   threads?: number;
   rebuildSourceFilenames?: boolean;
   ignoreConflicts?: boolean;
+  renameInvalidLocals?: boolean;
   onProgress?: (progress: string) => void;
 }
 
@@ -49,6 +50,7 @@ export class TinyRemapperWrapper {
       threads = 4,
       rebuildSourceFilenames = true,
       ignoreConflicts = false,
+      renameInvalidLocals = false,
       onProgress,
     } = options;
 
@@ -67,6 +69,10 @@ export class TinyRemapperWrapper {
 
     if (ignoreConflicts) {
       args.push('--ignoreConflicts');
+    }
+
+    if (renameInvalidLocals) {
+      args.push('--renameInvalidLocals');
     }
 
     logger.info(`Remapping JAR: ${inputJar} -> ${outputJar}`);

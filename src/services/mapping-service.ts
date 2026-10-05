@@ -4,14 +4,18 @@ import AdmZip from 'adm-zip';
 import { getCacheManager } from '../cache/cache-manager.js';
 import { getFabricMaven } from '../downloaders/fabric-maven.js';
 import { getMojangDownloader } from '../downloaders/mojang-downloader.js';
+import { downloadFeatherMappings } from '../downloaders/ornithe-maven.js';
 import { getMappingIO } from '../java/mapping-io.js';
 import { parseTinyV2 } from '../parsers/tiny-v2.js';
 import type { MappingType } from '../types/minecraft.js';
 import { MappingNotFoundError } from '../utils/errors.js';
 import { ensureDir } from '../utils/file-utils.js';
 import { logger } from '../utils/logger.js';
-import { getMojmapTinyPath } from '../utils/paths.js';
+import { getMappingPath, getMojmapTinyPath } from '../utils/paths.js';
 import { getVersionManager } from './version-manager.js';
+
+/** Mapping files a lookup can read from */
+type MappingFile = 'intermediary' | 'yarn' | 'mojmap' | 'feather';
 
 /**
  * Manages mapping downloads and caching
@@ -95,6 +99,11 @@ export class MappingService {
         this.cache.cacheMapping(version, mappingType, path);
         return path;
       }
+      case 'feather': {
+        const path = await this.downloadAndExtractFeather(version);
+        this.cache.cacheMapping(version, mappingType, path);
+        return path;
+      }
       default:
         throw new MappingNotFoundError(
           version,
@@ -153,6 +162,32 @@ export class MappingService {
     writeFileSync(extractedPath, content);
 
     logger.info(`Extracted Intermediary mappings to ${extractedPath}`);
+    return extractedPath;
+  }
+
+  /**
+   * Download Feather mappings and extract the merged Tiny v2 file
+   * (namespaces: official, intermediary, named — Feather's intermediary is Ornithe's Calamus).
+   */
+  private async downloadAndExtractFeather(version: string): Promise<string> {
+    const jarPath = await downloadFeatherMappings(version);
+
+    const mappingEntry = new AdmZip(jarPath).getEntry('mappings/mappings.tiny');
+    if (!mappingEntry) {
+      throw new MappingNotFoundError(version, 'feather', 'mappings.tiny not found in Feather JAR');
+    }
+
+    // Pre-1.3 versions have split client/server obfuscation. We only ever remap the
+    // client JAR, so its namespace is this codebase's 'official'.
+    const content = mappingEntry
+      .getData()
+      .toString('utf8')
+      .replace('\tclientOfficial\t', '\tofficial\t');
+
+    const extractedPath = getMappingPath(version, 'feather');
+    writeFileSync(extractedPath, content);
+
+    logger.info(`Extracted Feather mappings to ${extractedPath}`);
     return extractedPath;
   }
 
@@ -277,6 +312,9 @@ export class MappingService {
    *   official ←──→ intermediary ←──→ yarn
    *                      ↕
    *                   mojmap
+   *
+   * Feather is its own island: its file carries official, Ornithe's Calamus
+   * intermediary, and named, so it only routes to official/intermediary.
    */
   async lookupMapping(
     version: string,
@@ -307,10 +345,17 @@ export class MappingService {
    * Determine if two mapping types can be looked up in a single file
    * Returns the file type to use, or null if two-step lookup is required
    */
-  private getSingleFileLookup(
-    source: MappingType,
-    target: MappingType,
-  ): 'intermediary' | 'yarn' | 'mojmap' | null {
+  private getSingleFileLookup(source: MappingType, target: MappingType): MappingFile | null {
+    if (source === 'feather' || target === 'feather') {
+      const other = source === 'feather' ? target : source;
+      if (other === 'official' || other === 'intermediary') {
+        return 'feather';
+      }
+      throw new Error(
+        `Feather is built on Ornithe's Calamus intermediary, not Fabric's, so it can't bridge to ${other} directly. Look up ${source} → official, then official → ${target}.`,
+      );
+    }
+
     // official ↔ intermediary: use intermediary file
     if (
       (source === 'official' && target === 'intermediary') ||
@@ -343,10 +388,7 @@ export class MappingService {
    * Get the namespace name for a mapping type within a specific file
    * Note: fileType is kept for potential future validation but not currently used
    */
-  private getNamespaceForType(
-    mappingType: MappingType,
-    _fileType: 'intermediary' | 'yarn' | 'mojmap',
-  ): string {
+  private getNamespaceForType(mappingType: MappingType, _fileType: MappingFile): string {
     // Intermediary file has: official, intermediary
     // Yarn file has: intermediary, named
     // Mojmap file has: intermediary, named
@@ -359,8 +401,8 @@ export class MappingService {
       return 'intermediary';
     }
 
-    // Both yarn and mojmap use 'named' namespace in their respective files
-    if (mappingType === 'yarn' || mappingType === 'mojmap') {
+    // yarn, mojmap and feather all use 'named' namespace in their respective files
+    if (mappingType === 'yarn' || mappingType === 'mojmap' || mappingType === 'feather') {
       return 'named';
     }
 
@@ -375,7 +417,7 @@ export class MappingService {
     symbol: string,
     sourceMapping: MappingType,
     targetMapping: MappingType,
-    fileType: 'intermediary' | 'yarn' | 'mojmap',
+    fileType: MappingFile,
   ): Promise<MappingLookupResult> {
     const mappingPath = await this.getMappings(version, fileType);
     const mappingData = parseTinyV2(mappingPath);
@@ -518,7 +560,7 @@ export class MappingService {
   /**
    * Get the file type that contains a mapping type
    */
-  private getFileForMapping(mappingType: MappingType): 'intermediary' | 'yarn' | 'mojmap' {
+  private getFileForMapping(mappingType: MappingType): MappingFile {
     switch (mappingType) {
       case 'official':
         return 'intermediary';
@@ -528,6 +570,8 @@ export class MappingService {
         return 'yarn';
       case 'mojmap':
         return 'mojmap';
+      case 'feather':
+        return 'feather';
     }
   }
 

@@ -116,6 +116,8 @@ export class RemapService {
       toNamespace,
       threads: 4,
       rebuildSourceFilenames: true,
+      // 1.8–1.14-era JARs ship LVTs naming every local '☃', which decompiles into unreadable code
+      renameInvalidLocals: true,
       onProgress,
     });
 
@@ -252,6 +254,7 @@ export class RemapService {
   private getNamespaces(mapping: MappingType): { fromNamespace: string; toNamespace: string } {
     switch (mapping) {
       case 'yarn':
+      case 'feather':
         return { fromNamespace: 'official', toNamespace: 'named' };
       case 'mojmap':
         // Mojmap uses ProGuard format, not Tiny - handle differently
