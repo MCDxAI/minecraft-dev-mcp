@@ -65,8 +65,10 @@ export interface Library {
  * - 'intermediary': Fabric's stable intermediate names (e.g., 'class_1234', 'method_5678')
  * - 'yarn': Fabric community human-readable names
  * - 'mojmap': Official Mojang human-readable names
+ * - 'feather': Ornithe community human-readable names (pre-1.15). Built on Ornithe's own
+ *   Calamus intermediary, so its 'intermediary' namespace is NOT Fabric's.
  */
-export type MappingType = 'yarn' | 'mojmap' | 'intermediary' | 'official';
+export type MappingType = 'yarn' | 'mojmap' | 'feather' | 'intermediary' | 'official';
 
 /**
  * Tiny mapping entry (simplified)

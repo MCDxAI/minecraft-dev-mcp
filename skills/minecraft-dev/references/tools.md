@@ -9,6 +9,7 @@ Use the actual Minecraft version the user is working with. Modern releases use t
 - `1.14` through `1.21.11` support both `yarn` and `mojmap`.
 - `26.1+` uses `mojmap` only.
 - Yarn mappings stop at `1.21.11`.
+- Versions up to `1.14.4` (e.g. `1.8.9`, `1.12.2`) support `feather` (Ornithe). `find_mapping` only translates `feather` to/from `official` and `intermediary` (Ornithe's Calamus intermediary, not Fabric's).
 
 ## Command style
 

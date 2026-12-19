@@ -139,8 +139,8 @@ Output is always JSON: `{ "success": true, "tool": "...", "result": ... }` on su
 
 | Feature | Description |
 | --- | --- |
-| **On-demand decompilation** | Download, remap, and decompile any Minecraft version (1.14+) on first use — cached for instant access afterward |
-| **Multiple mapping namespaces** | Yarn, Mojmap (official), Intermediary, and obfuscated — translate any symbol between them with `find_mapping` |
+| **On-demand decompilation** | Download, remap, and decompile any Minecraft version (1.14+, or older via Feather) on first use — cached for instant access afterward |
+| **Multiple mapping namespaces** | Yarn, Mojmap (official), Feather (Ornithe), Intermediary, and obfuscated — translate any symbol between them with `find_mapping` |
 | **Decompiled source access** | Retrieve Java source for any Minecraft class with optional line-range filtering |
 | **Mod JAR analysis** | Analyze Fabric, Quilt, Forge, and NeoForge mods — metadata, mixins, dependencies, entry points — and decompile them |
 | **Mixin, Access Widener & Access Transformer validation** | Validate Mixin annotations, Fabric `.accesswidener` files, and Forge/NeoForge access transformer `.cfg` files with error reporting and fix suggestions. Access widener/transformer checks run against the game's real bytecode, catching inherited members, record constructors, inner-class reachability, and conflicts across multiple AT files |
@@ -176,14 +176,15 @@ Output is always JSON: `{ "success": true, "tool": "...", "result": ... }` on su
 
 ## Version Support
 
-| Version Range | Yarn | Mojmap | Notes |
-| --- | --- | --- | --- |
-| **1.14 – 1.21.11** | Full support | Full support | Obfuscated — two-step remapping required (official → intermediary → named) |
-| **26.1+** | Not available | Full support | Deobfuscated by Mojang — no remapping needed, classes already human-readable |
+| Version Range | Yarn | Mojmap | Feather | Notes |
+| --- | --- | --- | --- | --- |
+| **Alpha – 1.13.2** | Not available | Not available | Full support | [Ornithe](https://ornithemc.net) (Fabric for legacy versions) — one-step remapping (official → named) |
+| **1.14 – 1.21.11** | Full support | Full support | Up to 1.14.4 | Obfuscated — two-step remapping required (official → intermediary → named) |
+| **26.1+** | Not available | Full support | Not available | Deobfuscated by Mojang — no remapping needed, classes already human-readable |
 
 Yarn mappings are discontinued after 1.21.11, which is the last obfuscated Minecraft version. All 26.1+ releases ship with readable class and method names and only require Mojmap.
 
-**Tested versions:** 1.19.4 · 1.20.1 · 1.21.10 · 1.21.11 · 26.1-snapshot-8 · 26.1-snapshot-9
+**Tested versions:** b1.7.3 · 1.7.10 · 1.8.9 · 1.12.2 · 1.14.4 (Feather) · 1.19.4 · 1.20.1 · 1.21.10 · 1.21.11 · 26.1-snapshot-8 · 26.1-snapshot-9
 
 </div>
 
@@ -239,7 +240,7 @@ Delete the directory to clear the cache — the server re-downloads anything mis
 | Path | Contents |
 | --- | --- |
 | `jars/` | Client and server JARs |
-| `mappings/` | Yarn, Mojmap, and Intermediary mapping files |
+| `mappings/` | Yarn, Mojmap, Feather, and Intermediary mapping files |
 | `remapped/` | Remapped JARs |
 | `decompiled/<version>/<mapping>/` | Decompiled Minecraft source |
 | `decompiled-mods/<modId>/<modVersion>/<mapping>/` | Decompiled third-party mod source |

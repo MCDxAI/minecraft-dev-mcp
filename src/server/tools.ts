@@ -43,7 +43,7 @@ const GetMinecraftSourceSchema = z.object({
   className: z
     .string()
     .describe('Fully qualified class name (e.g., "net.minecraft.world.entity.Entity")'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type to use'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type to use'),
   startLine: z
     .number()
     .int()
@@ -74,9 +74,9 @@ const DecompileMinecraftVersionSchema = z
         'Minecraft version to decompile. When `jarPath` is provided this is treated as an opaque cache key — the conventional schema is `<mc>-<loader>-<loaderVersion>` (e.g., `1.21.1-neoforge-21.1.72`).',
       ),
     mapping: z
-      .enum(['yarn', 'mojmap'])
+      .enum(['yarn', 'mojmap', 'feather'])
       .describe(
-        'Mapping type to use. `yarn` is Fabric/Quilt only. Forge/NeoForge dev environments (1.17+) are mojmap-exclusive — when `jarPath` is provided, this must be `mojmap`.',
+        'Mapping type to use. `yarn` is Fabric/Quilt only; `feather` is Ornithe (Fabric for 1.14.4 and older, e.g. 1.8.9). Forge/NeoForge dev environments (1.17+) are mojmap-exclusive — when `jarPath` is provided, this must be `mojmap`.',
       ),
     force: z
       .boolean()
@@ -114,17 +114,17 @@ const RemapModJarSchema = z.object({
     .string()
     .optional()
     .describe('Minecraft version the mod is for (auto-detected from mod metadata if not provided)'),
-  toMapping: z.enum(['yarn', 'mojmap']).describe('Target mapping type'),
+  toMapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Target mapping type'),
 });
 
 const FindMappingSchema = z.object({
   symbol: z.string().describe('Symbol name to look up (class name, method name, or field name)'),
   version: z.string().describe('Minecraft version'),
   sourceMapping: z
-    .enum(['yarn', 'mojmap', 'intermediary', 'official'])
+    .enum(['yarn', 'mojmap', 'feather', 'intermediary', 'official'])
     .describe('Source mapping type'),
   targetMapping: z
-    .enum(['yarn', 'mojmap', 'intermediary', 'official'])
+    .enum(['yarn', 'mojmap', 'feather', 'intermediary', 'official'])
     .describe('Target mapping type'),
 });
 
@@ -132,14 +132,14 @@ const SearchMinecraftCodeSchema = z.object({
   version: z.string().describe('Minecraft version'),
   query: z.string().describe('Search query (regex pattern or literal string)'),
   searchType: z.enum(['class', 'method', 'field', 'content', 'all']).describe('Type of search'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type'),
   limit: z.number().optional().describe('Maximum number of results (default: 50)'),
 });
 
 const CompareVersionsSchema = z.object({
   fromVersion: z.string().describe('Source Minecraft version'),
   toVersion: z.string().describe('Target Minecraft version'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type to use'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type to use'),
   category: z.enum(['classes', 'registry', 'all']).optional().describe('What to compare'),
 });
 
@@ -151,7 +151,10 @@ const AnalyzeMixinSchema = z.object({
       'Mixin source code (Java) or path to a JAR/directory (supports WSL and Windows paths)',
     ),
   mcVersion: z.string().describe('Minecraft version to validate against'),
-  mapping: z.enum(['yarn', 'mojmap']).optional().describe('Mapping type (default: yarn)'),
+  mapping: z
+    .enum(['yarn', 'mojmap', 'feather'])
+    .optional()
+    .describe('Mapping type (default: yarn)'),
 });
 
 const ValidateAccessWidenerSchema = z.object({
@@ -161,7 +164,10 @@ const ValidateAccessWidenerSchema = z.object({
       'Access widener file content or path to .accesswidener file (supports WSL and Windows paths)',
     ),
   mcVersion: z.string().describe('Minecraft version to validate against'),
-  mapping: z.enum(['yarn', 'mojmap']).optional().describe('Mapping type (default: yarn)'),
+  mapping: z
+    .enum(['yarn', 'mojmap', 'feather'])
+    .optional()
+    .describe('Mapping type (default: yarn)'),
 });
 
 const ValidateAccessTransformerSchema = z.object({
@@ -181,7 +187,7 @@ const ValidateAccessTransformerSchema = z.object({
 const CompareVersionsDetailedSchema = z.object({
   fromVersion: z.string().describe('Source Minecraft version'),
   toVersion: z.string().describe('Target Minecraft version'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type to use'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type to use'),
   packages: z
     .array(z.string())
     .optional()
@@ -191,13 +197,13 @@ const CompareVersionsDetailedSchema = z.object({
 
 const IndexVersionSchema = z.object({
   version: z.string().describe('Minecraft version to index'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type'),
 });
 
 const SearchIndexedSchema = z.object({
   query: z.string().describe('Search query (supports FTS5 syntax)'),
   version: z.string().describe('Minecraft version'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type'),
   types: z
     .array(z.enum(['class', 'method', 'field']))
     .optional()
@@ -235,8 +241,10 @@ const DecompileModJarSchema = z.object({
       'Path to the mod JAR file to decompile (can be original or remapped, supports WSL and Windows paths)',
     ),
   mapping: z
-    .enum(['yarn', 'mojmap'])
-    .describe('Mapping type the JAR uses (yarn or mojmap). Should match how the JAR was remapped.'),
+    .enum(['yarn', 'mojmap', 'feather'])
+    .describe(
+      'Mapping type the JAR uses (yarn, mojmap, or feather). Should match how the JAR was remapped.',
+    ),
   modId: z.string().optional().describe('Mod ID (auto-detected from JAR if not provided)'),
   modVersion: z
     .string()
@@ -251,14 +259,14 @@ const SearchModCodeSchema = z.object({
   searchType: z
     .enum(['class', 'method', 'field', 'content', 'all'])
     .describe('Type of search: class name, method, field, content, or all'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type used when decompiling'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type used when decompiling'),
   limit: z.number().optional().describe('Maximum number of results (default: 50)'),
 });
 
 const IndexModSchema = z.object({
   modId: z.string().describe('Mod ID (from decompile_mod_jar)'),
   modVersion: z.string().describe('Mod version'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type used when decompiling'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type used when decompiling'),
   force: z
     .boolean()
     .optional()
@@ -271,7 +279,7 @@ const SearchModIndexedSchema = z.object({
     .describe('Search query (supports FTS5 syntax: AND, OR, NOT, "phrase", prefix*)'),
   modId: z.string().describe('Mod ID'),
   modVersion: z.string().describe('Mod version'),
-  mapping: z.enum(['yarn', 'mojmap']).describe('Mapping type'),
+  mapping: z.enum(['yarn', 'mojmap', 'feather']).describe('Mapping type'),
   types: z
     .array(z.enum(['class', 'method', 'field']))
     .optional()
@@ -382,7 +390,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type to use',
         },
         startLine: {
@@ -418,9 +426,9 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description:
-            'Mapping type to use. `yarn` is Fabric/Quilt only. Forge/NeoForge dev environments (1.17+) are mojmap-exclusive — when `jarPath` is provided, this must be `mojmap`.',
+            'Mapping type to use. `yarn` is Fabric/Quilt only; `feather` is Ornithe (Fabric for 1.14.4 and older, e.g. 1.8.9). Forge/NeoForge dev environments (1.17+) are mojmap-exclusive — when `jarPath` is provided, this must be `mojmap`.',
         },
         force: {
           type: 'boolean',
@@ -487,7 +495,7 @@ export const tools = [
         },
         toMapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Target mapping type',
         },
       },
@@ -497,7 +505,7 @@ export const tools = [
   {
     name: 'find_mapping',
     description:
-      'Look up a symbol (class, method, or field) mapping between different mapping systems. Translates between official (obfuscated), intermediary, yarn, and mojmap names. Use "official" for obfuscated names like "a", "b", "c".',
+      'Look up a symbol (class, method, or field) mapping between different mapping systems. Translates between official (obfuscated), intermediary, yarn, mojmap, and feather names. Use "official" for obfuscated names like "a", "b", "c". Feather (Ornithe, ≤1.14.4) is built on the Ornithe Calamus intermediary, so it only translates to/from official and intermediary — and with feather on one side, intermediary means Calamus IDs (C_/m_/f_), not Fabric ones.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -511,15 +519,15 @@ export const tools = [
         },
         sourceMapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap', 'intermediary', 'official'],
+          enum: ['yarn', 'mojmap', 'feather', 'intermediary', 'official'],
           description:
-            'Source mapping type: official (obfuscated), intermediary (stable IDs), yarn (community names), mojmap (Mojang names)',
+            'Source mapping type: official (obfuscated), intermediary (stable IDs), yarn (community names), mojmap (Mojang names), feather (Ornithe community names)',
         },
         targetMapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap', 'intermediary', 'official'],
+          enum: ['yarn', 'mojmap', 'feather', 'intermediary', 'official'],
           description:
-            'Target mapping type: official (obfuscated), intermediary (stable IDs), yarn (community names), mojmap (Mojang names)',
+            'Target mapping type: official (obfuscated), intermediary (stable IDs), yarn (community names), mojmap (Mojang names), feather (Ornithe community names)',
         },
       },
       required: ['symbol', 'version', 'sourceMapping', 'targetMapping'],
@@ -547,7 +555,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type',
         },
         limit: {
@@ -575,7 +583,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type to use',
         },
         category: {
@@ -605,7 +613,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type (default: yarn)',
         },
       },
@@ -630,7 +638,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type (default: yarn)',
         },
       },
@@ -684,7 +692,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type to use',
         },
         packages: {
@@ -713,7 +721,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type',
         },
       },
@@ -737,7 +745,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type',
         },
         types: {
@@ -821,7 +829,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type the JAR uses (should match how it was remapped)',
         },
         modId: {
@@ -862,7 +870,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type used when decompiling',
         },
         limit: {
@@ -890,7 +898,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type used when decompiling',
         },
         force: {
@@ -922,7 +930,7 @@ export const tools = [
         },
         mapping: {
           type: 'string',
-          enum: ['yarn', 'mojmap'],
+          enum: ['yarn', 'mojmap', 'feather'],
           description: 'Mapping type',
         },
         types: {

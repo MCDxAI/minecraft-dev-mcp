@@ -10,7 +10,7 @@ Decompile, browse, and search Minecraft source code.
 | --- | --- | --- |
 | **list_minecraft_versions** | List all versions available from Mojang and which are already cached locally. | None |
 | **decompile_minecraft_version** | Decompile an entire Minecraft version. Downloads the client JAR, remaps it, and decompiles all classes with VineFlower. Subsequent calls use cached results. Pass `jarPath` to consume a local Forge/NeoForge patched JAR directly (cache key `<mc>-<loader>-<loaderVersion>`, `mapping` must be `mojmap`). To have the server fetch and build the patched tree automatically, use `decompile_forge_minecraft_version`. | `version`, `mapping` • Optional: `force` (re-decompile), `jarPath` |
-| **get_minecraft_source** | Get decompiled Java source for a specific Minecraft class. Downloads, remaps, and decompiles automatically on first use; subsequent requests are instant from cache. | `version`, `className`, `mapping` (`yarn`\|`mojmap`) • Optional: `startLine`, `endLine`, `maxLines` |
+| **get_minecraft_source** | Get decompiled Java source for a specific Minecraft class. Downloads, remaps, and decompiles automatically on first use; subsequent requests are instant from cache. | `version`, `className`, `mapping` (`yarn`\|`mojmap`\|`feather`) • Optional: `startLine`, `endLine`, `maxLines` |
 | **search_minecraft_code** | Regex search across decompiled Minecraft source by class name, method name, field name, or file content. | `version`, `query`, `searchType` (`class`\|`method`\|`field`\|`content`\|`all`), `mapping` • Optional: `limit` |
 | **index_minecraft_version** | Build a SQLite FTS5 full-text search index for decompiled Minecraft source. Required before using `search_indexed`. | `version`, `mapping` |
 | **search_indexed** | Fast full-text search on a pre-built index using FTS5 syntax. Significantly faster than `search_minecraft_code` for broad queries. Supports AND, OR, NOT, phrase matching, and prefix wildcards. | `query`, `version`, `mapping` • Optional: `types` (`class`\|`method`\|`field`), `limit` |
@@ -21,8 +21,8 @@ Translate names between namespaces and explore game data.
 
 | Tool | Description | Parameters |
 | --- | --- | --- |
-| **find_mapping** | Translate a class, method, or field name between any two mapping namespaces (official, intermediary, yarn, mojmap). | `symbol`, `version`, `sourceMapping`, `targetMapping` |
-| **remap_mod_jar** | Remap a Fabric mod JAR from intermediary to human-readable Yarn or Mojmap names. Accepts WSL and Windows paths. Minecraft version is auto-detected from mod metadata if not provided. | `inputJar`, `outputJar`, `toMapping` • Optional: `mcVersion` |
+| **find_mapping** | Translate a class, method, or field name between any two mapping namespaces (official, intermediary, yarn, mojmap, feather). | `symbol`, `version`, `sourceMapping`, `targetMapping` |
+| **remap_mod_jar** | Remap a Fabric mod JAR from intermediary to human-readable Yarn, Mojmap, or Feather names (Ornithe mods: use `feather`). Accepts WSL and Windows paths. Minecraft version is auto-detected from mod metadata if not provided. | `inputJar`, `outputJar`, `toMapping` • Optional: `mcVersion` |
 | **get_registry_data** | Extract registry data (blocks, items, entities, etc.) for a version by running Minecraft's built-in data generator. | `version` • Optional: `registry` (e.g., `block`, `item`, `entity`) |
 
 ## Analysis & Validation (7 tools)

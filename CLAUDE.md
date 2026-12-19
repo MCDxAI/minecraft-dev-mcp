@@ -21,10 +21,11 @@ This is a **Model Context Protocol (MCP) server** that provides AI assistants wi
    - `getServerJar()` - Downloads server JAR (for registry extraction)
    - Caches JARs in AppData/config directory
 
-2. **mapping-service.ts** - Downloads and manages mappings (Yarn, Mojmap, Intermediary)
+2. **mapping-service.ts** - Downloads and manages mappings (Yarn, Mojmap, Feather, Intermediary)
    - Yarn: Community mappings (best for mod development)
    - Mojmap: Official Mojang mappings
    - Intermediary: Fabric's stable intermediate mapping format
+   - Feather: Ornithe community mappings for versions up to 1.14.4 (e.g. 1.8.9), downloaded from Ornithe's maven by `downloaders/ornithe-maven.ts`
 
 3. **remap-service.ts** - Remaps obfuscated Minecraft JARs using mappings
    - Uses tiny-remapper Java tool
@@ -176,6 +177,13 @@ const yarnJar = await this.tinyRemapper.remap(
   'intermediary', 'named'
 );
 ```
+
+### Feather Mappings (Ornithe)
+
+Feather uses the gen2 `mergedv2` artifact (namespaces: official, intermediary, named) and remaps in **one step** (official → named). Gotchas:
+- Its `intermediary` is Ornithe's **Calamus**, not Fabric's — `find_mapping` refuses feather ↔ yarn/mojmap rather than bridging through mismatched IDs. Within the feather file, `intermediary` means Calamus, which is also what `remap_mod_jar` needs for Ornithe mods.
+- Pre-1.3 versions have split `clientOfficial`/`serverOfficial` namespaces; extraction renames `clientOfficial` → `official` since only the client JAR is ever remapped.
+- 1.8–1.14-era JARs carry LVTs where every local is named `☃`; the single-step remap passes tiny-remapper's `--renameInvalidLocals` to fix this.
 
 ### VineFlower Temporary Files
 

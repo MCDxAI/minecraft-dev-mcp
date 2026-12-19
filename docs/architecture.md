@@ -2,7 +2,7 @@
 
 ## Technology Stack
 
-Built on [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk), [VineFlower 1.11.2](https://github.com/Vineflower/vineflower) (Java decompiler), and [tiny-remapper](https://github.com/FabricMC/tiny-remapper) (FabricMC's bytecode remapper). Mapping data comes from [FabricMC Yarn](https://fabricmc.net/wiki/documentation:yarn) and official Mojang mappings. Metadata caching and FTS5 full-text indexing use [better-sqlite3](https://github.com/WiseLibs/better-sqlite3). Schema validation uses [Zod](https://github.com/colinhacks/zod). Written in TypeScript (ESM-only).
+Built on [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk), [VineFlower 1.11.2](https://github.com/Vineflower/vineflower) (Java decompiler), and [tiny-remapper](https://github.com/FabricMC/tiny-remapper) (FabricMC's bytecode remapper). Mapping data comes from [FabricMC Yarn](https://fabricmc.net/wiki/documentation:yarn), [Ornithe Feather](https://github.com/OrnitheMC/feather), and official Mojang mappings. Metadata caching and FTS5 full-text indexing use [better-sqlite3](https://github.com/WiseLibs/better-sqlite3). Schema validation uses [Zod](https://github.com/colinhacks/zod). Written in TypeScript (ESM-only).
 
 ## Remapping Strategy
 
@@ -15,6 +15,8 @@ Yarn mappings require a two-step remapping process due to how FabricMC's mapping
 
 Intermediary provides stable, version-independent identifiers that bridge between obfuscated official names and human-readable Yarn/Mojmap names.
 
+Feather (Ornithe, versions up to 1.14.4) ships a merged Tiny v2 file carrying official, Ornithe's own Calamus intermediary, and named, so it remaps in a single official → named step. Calamus is unrelated to Fabric's intermediary, which is why `find_mapping` only translates Feather to/from official and intermediary.
+
 ## Cache Structure
 
 | Platform | Cache Directory |
@@ -26,7 +28,7 @@ Intermediary provides stable, version-independent identifiers that bridge betwee
 | Path | Contents |
 | --- | --- |
 | `jars/` | Downloaded Minecraft client and server JARs |
-| `mappings/` | Yarn, Mojmap, and Intermediary mapping files in Tiny v2 format |
+| `mappings/` | Yarn, Mojmap, Feather, and Intermediary mapping files in Tiny v2 format |
 | `remapped/` | Remapped JARs (obfuscated → named) |
 | `decompiled/{version}/{mapping}/` | Decompiled Minecraft Java source files |
 | `decompiled-mods/{modId}/{modVersion}/{mapping}/` | Decompiled mod source files |

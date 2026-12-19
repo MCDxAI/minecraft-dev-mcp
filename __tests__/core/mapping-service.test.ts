@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getMappingService } from '../../src/services/mapping-service.js';
-import { TEST_MAPPING, TEST_VERSION, UNOBFUSCATED_TEST_VERSION } from '../test-constants.js';
+import {
+  FEATHER_TEST_VERSION,
+  TEST_MAPPING,
+  TEST_VERSION,
+  UNOBFUSCATED_TEST_VERSION,
+} from '../test-constants.js';
 
 /**
  * Mapping Service Tests
@@ -433,6 +438,40 @@ describe('Mojmap Tiny v2 Structure Verification', () => {
     expect(firstLine).toContain('intermediary');
     expect(firstLine).toContain('named');
   }, 180000);
+});
+
+describe('Feather (Ornithe)', () => {
+  it(`should extract merged Feather mappings for ${FEATHER_TEST_VERSION}`, async () => {
+    const mappingPath = await getMappingService().getMappings(FEATHER_TEST_VERSION, 'feather');
+
+    const header = readFileSync(mappingPath, 'utf8').split('\n')[0].split('\t');
+    expect(header).toEqual(expect.arrayContaining(['official', 'intermediary', 'named']));
+  }, 120000);
+
+  it('should lookup official → feather in the single Feather file', async () => {
+    // 'ave' is the obfuscated client class in 1.8.9
+    const result = await getMappingService().lookupMapping(
+      FEATHER_TEST_VERSION,
+      'ave',
+      'official',
+      'feather',
+    );
+
+    expect(result.found).toBe(true);
+    expect(result.target).toBe('net/minecraft/client/Minecraft');
+  }, 60000);
+
+  it('should refuse to bridge Feather to Fabric-intermediary-based mappings', async () => {
+    await expect(
+      getMappingService().lookupMapping(FEATHER_TEST_VERSION, 'Minecraft', 'feather', 'yarn'),
+    ).rejects.toThrow(/Calamus/);
+  }, 10000);
+
+  it('should throw a clear error for versions Feather does not cover', async () => {
+    await expect(getMappingService().getMappings(TEST_VERSION, 'feather')).rejects.toThrow(
+      /No Feather mappings found/,
+    );
+  }, 30000);
 });
 
 /**
